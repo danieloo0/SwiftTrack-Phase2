@@ -41,7 +41,7 @@ class OrderStatusUpdate(BaseModel):
     note: Optional[str] = None
 
 
-# ASSIGN ORDER TO COURIER
+# ASSIGN ORDER TO COURIERR
 class AssignmentCreate(BaseModel):
     order_id: int
     courier_id: int
