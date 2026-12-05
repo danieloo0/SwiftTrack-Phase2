@@ -1,4 +1,4 @@
-# SwiftTrack - Phase 2
+# SwiftTrack -Phase 2
 
 ## Project Description
 SwiftTrack is a package tracking application containerized using Podman.
