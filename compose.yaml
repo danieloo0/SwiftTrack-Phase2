@@ -1,0 +1,67 @@
+services:
+  database:
+    image: localhost/swifttrack-database:latest
+    build:
+      context: .
+      dockerfile: Database/Containerfile
+    container_name: swifttrack-database
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: swifttrack
+      POSTGRES_USER: swifttrack_user
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      - swifttrack-db-data:/var/lib/postgresql/data
+    networks:
+      - swifttrack-network
+
+  backend:
+    image: localhost/swifttrack-backend:latest
+    build:
+      context: .
+      dockerfile: Backend/Containerfile
+    container_name: swifttrack-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    secrets:
+      - db_password
+      - jwt_secret
+    depends_on:
+      - database
+    ports:
+      - "8000:8000"
+    networks:
+      - swifttrack-network
+
+  frontend:
+    image: localhost/swifttrack-frontend:latest
+    build:
+      context: .
+      dockerfile: Frontend/Containerfile
+    container_name: swifttrack-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+    networks:
+      - swifttrack-network
+
+networks:
+  swifttrack-network:
+    external: true
+    name: swifttrack-network
+
+volumes:
+  swifttrack-db-data:
+    external: true
+    name: swifttrack-db-data
+
+secrets:
+  db_password:
+    external: true
+  jwt_secret:
+    external: true
