@@ -1,5 +1,10 @@
+
 FROM postgres:16-alpine
+
+COPY Database/postgresql.conf /etc/postgresql/postgresql.conf
 
 VOLUME ["/var/lib/postgresql/data"]
 
 EXPOSE 5432
+
+CMD ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
