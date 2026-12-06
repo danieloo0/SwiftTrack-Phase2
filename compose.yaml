@@ -1,67 +1,109 @@
+
 services:
+  # PostgreSQL database service
   database:
+    # Build the database image locally
     image: localhost/swifttrack-database:latest
     build:
       context: .
       dockerfile: Database/Containerfile
     container_name: swifttrack-database
+
+    # Automatically restart the container unless it is stopped manually
     restart: unless-stopped
+
+    # Database configuration and credentials
     environment:
       POSTGRES_DB: swifttrack
       POSTGRES_USER: swifttrack_user
       POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+
+    # Load database password securely using Podman secrets
     secrets:
       - db_password
+
+    # Persist database data even if the container is removed
     volumes:
       - swifttrack-db-data:/var/lib/postgresql/data
+
+    # Connect database to the application network
     networks:
       - swifttrack-network
 
+  # Backend API service
   backend:
+    # Build the backend image locally
     image: localhost/swifttrack-backend:latest
     build:
       context: .
       dockerfile: Backend/Containerfile
     container_name: swifttrack-backend
+
     restart: unless-stopped
+
+    # Load environment variables from the .env file
     env_file:
       - .env
+
+    # Provide database password and JWT secret securely
     secrets:
       - db_password
       - jwt_secret
+
+    # Start the database before starting the backend
     depends_on:
       - database
+
+    # Expose backend API on port 8000
     ports:
       - "8000:8000"
+
     networks:
       - swifttrack-network
 
+  # Frontend web application service
   frontend:
+    # Build the frontend image locally
     image: localhost/swifttrack-frontend:latest
     build:
       context: .
       dockerfile: Frontend/Containerfile
     container_name: swifttrack-frontend
+
     restart: unless-stopped
+
+    # Start the backend before starting the frontend
     depends_on:
       - backend
+
+    # Expose frontend on port 8080
+    # Map host port 8080 to container port 80
     ports:
       - "8080:80"
+
     networks:
       - swifttrack-network
 
+# Define the network shared by all application services
 networks:
   swifttrack-network:
+    # Use an existing external network
     external: true
     name: swifttrack-network
 
+# Define persistent storage for the database
 volumes:
   swifttrack-db-data:
+    # Use an existing external volume
     external: true
     name: swifttrack-db-data
 
+# Define externally managed secrets
 secrets:
+  # PostgreSQL database password
   db_password:
     external: true
+
+  # JWT authentication secret
   jwt_secret:
     external: true
